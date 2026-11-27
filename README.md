@@ -18,7 +18,7 @@ A interface web permite acompanhar as condições ambientais atuais, consultar o
 
 ### Painel principal
 
-O painel apresenta a medição mais recente, incluindo temperatura, umidade relativa do ar, resistência do sensor de gases, IAQ Bosch BSEC, precisão do índice, classificação ambiental, status do sistema e horário da última atualização.
+O painel apresenta a medição mais recente, incluindo temperatura, umidade relativa do ar, resistência do sensor de gases, IAQ Bosch BSEC, classificação do índice, status do sistema e horário da última atualização.
 
 ![Painel principal do ECOAR](imagens/painel-ecoar.png)
 
@@ -52,18 +52,29 @@ O protótipo é composto pelo sensor ambiental BME680, pelo microcontrolador ESP
 - Medição da umidade relativa do ar;
 - Obtenção da resistência do sensor de gases;
 - Obtenção do IAQ fornecido pelo algoritmo Bosch BSEC;
-- Registro da precisão do IAQ em níveis de 0 a 3;
+- Registro interno da precisão do IAQ em níveis de 0 a 3;
 - Envio das leituras pelo ESP32 por meio da rede Wi-Fi;
 - Validação das medições no back-end;
-- Classificação ambiental em Normal, Atenção, Desconfortável ou Crítico;
+- Classificação do IAQ conforme as faixas da Bosch BSEC;
+- Indicação de estabilização enquanto a precisão estiver nos níveis 0 ou 1;
+- Apresentação da classificação do IAQ a partir do nível 2 de precisão;
 - Registro das medições com data e horário;
-- Apresentação da condição ambiental atual;
+- Apresentação das condições ambientais atuais;
 - Atualização automática da interface a cada 30 segundos;
 - Consulta ao histórico de medições;
 - Visualização de gráficos das variáveis monitoradas;
-- Apresentação de alertas para classificações mais críticas;
 - Interface adaptável para computador e celular;
 - Armazenamento do estado de aprendizagem da BSEC na memória do ESP32.
+
+As classificações apresentadas pelo sistema são:
+
+- Excelente: IAQ de 0 a 50;
+- Bom: IAQ de 51 a 100;
+- Levemente poluído: IAQ de 101 a 150;
+- Moderadamente poluído: IAQ de 151 a 200;
+- Muito poluído: IAQ de 201 a 250;
+- Severamente poluído: IAQ de 251 a 350;
+- Extremamente poluído: IAQ de 351 a 500.
 
 ## 🏢 Possíveis aplicações
 
@@ -78,7 +89,7 @@ O ECOAR pode ser utilizado para o acompanhamento das condições ambientais em d
 - Ambientes comerciais;
 - Locais com permanência prolongada de pessoas.
 
-O sistema auxilia na identificação de alterações de temperatura, umidade e resposta do sensor de gases, permitindo acompanhar as condições do ambiente ao longo do tempo.
+O sistema auxilia na identificação de alterações de temperatura, umidade, resposta do sensor de gases e IAQ, permitindo acompanhar as condições do ambiente ao longo do tempo.
 
 ## 🏗️ Arquitetura do sistema
 
@@ -89,11 +100,13 @@ BME680 → ESP32/BSEC → Wi-Fi → API/Back-end → Supabase → Interface web
 ```
 
 1. O BME680 coleta temperatura, umidade relativa e resistência do sensor de gases.
-2. O algoritmo Bosch BSEC processa as leituras no ESP32 e fornece o IAQ.
+2. O algoritmo Bosch BSEC processa as leituras no ESP32 e fornece o IAQ e seu nível de precisão.
 3. O ESP32 envia temperatura, umidade, resistência de gases, IAQ e precisão pela rede Wi-Fi.
-4. A API valida os valores recebidos e determina a classificação ambiental.
-5. As medições são armazenadas no Supabase com data e horário.
-6. A interface web consulta e apresenta os dados registrados.
+4. A API valida os valores recebidos e determina a classificação do IAQ conforme as faixas da Bosch BSEC.
+5. Enquanto a precisão estiver nos níveis 0 ou 1, o sistema informa que o algoritmo está em estabilização.
+6. A partir do nível 2 de precisão, a classificação do IAQ é apresentada na interface.
+7. As medições são armazenadas no Supabase com data e horário.
+8. A interface web consulta e apresenta os dados registrados.
 
 ## 📁 Estrutura do projeto
 
@@ -102,11 +115,13 @@ ECOAR/
 ├── back-end/
 │   ├── src/
 │   │   └── server.js
+│   ├── .env.example
 │   ├── package.json
 │   └── package-lock.json
 ├── esp32/
 │   └── ECOAR_BME680/
-│       └── ECOAR_BME680.ino
+│       ├── ECOAR_BME680.ino
+│       └── secrets.example.h
 ├── front-end/
 │   ├── css/
 │   │   └── styles.css
@@ -119,6 +134,7 @@ ECOAR/
 │   ├── painel-ecoar.png
 │   ├── prototipo-ecoar.jpg
 │   └── sobre-ecoar.png
+├── .gitignore
 └── README.md
 ```
 
@@ -155,8 +171,10 @@ O armazenamento das medições é realizado no **Supabase**, um serviço de banc
 - Resistência do sensor de gases;
 - IAQ fornecido pela Bosch BSEC;
 - Precisão do IAQ, de 0 a 3;
-- Classificação ambiental;
+- Classificação do IAQ;
 - Data e horário da medição.
+
+A precisão permanece armazenada para controle técnico do funcionamento do algoritmo, embora a interface priorize a apresentação da classificação do IAQ.
 
 ## 🚀 Execução local
 
@@ -206,6 +224,12 @@ Inicie o servidor:
 npm start
 ```
 
+No PowerShell, caso a execução de `npm.ps1` esteja bloqueada, utilize:
+
+```powershell
+npm.cmd start
+```
+
 A aplicação local poderá ser acessada em:
 
 ```text
@@ -239,7 +263,9 @@ O protótipo foi desenvolvido com componentes de baixo custo e fácil integraç�
 
 ## ⚠️ Limitações
 
-O IAQ apresentado pelo ECOAR é fornecido pelo algoritmo Bosch BSEC a partir das leituras do BME680. O índice depende do período de estabilização e aprendizagem do algoritmo, e sua precisão é indicada em níveis de 0 a 3. Leituras com precisão baixa devem ser interpretadas com cautela.
+O IAQ apresentado pelo ECOAR é fornecido pelo algoritmo Bosch BSEC a partir das leituras do BME680. O índice depende do período de estabilização e aprendizagem do algoritmo, e sua precisão interna é indicada em níveis de 0 a 3.
+
+Enquanto a precisão estiver nos níveis 0 ou 1, o sistema informa que o algoritmo está em estabilização. A classificação passa a ser apresentada a partir do nível 2.
 
 O sistema:
 
@@ -248,7 +274,8 @@ O sistema:
 - Não mede material particulado;
 - Não apresenta diagnóstico médico;
 - Não substitui equipamentos profissionais de análise ambiental;
-- Não utiliza a pressão atmosférica na análise ou na classificação.
+- Não utiliza a pressão atmosférica na análise ou na classificação;
+- Possui finalidade acadêmica, informativa e experimental.
 
 ## 👩‍💻 Integrantes
 
