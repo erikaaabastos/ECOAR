@@ -2,7 +2,7 @@
 
 O **ECOAR** é um sistema experimental de baixo custo desenvolvido para monitorar condições ambientais em espaços internos, especialmente durante o período de estiagem em Manaus.
 
-O sistema utiliza o sensor ambiental **BME680** e o microcontrolador **ESP32** para coletar valores de temperatura, umidade relativa do ar e resistência do sensor de gases. As leituras são enviadas pela rede Wi-Fi para uma API, processadas pelo back-end e armazenadas no banco de dados Supabase.
+O sistema utiliza o sensor ambiental **BME680** e o microcontrolador **ESP32** para coletar temperatura, umidade relativa do ar e resistência do sensor de gases. O algoritmo Bosch BSEC processa essas leituras no ESP32 e fornece um índice de qualidade do ar interno (IAQ). Os resultados são enviados pela rede Wi-Fi para uma API, validados pelo back-end e armazenados no Supabase.
 
 ## 🔗 Acesso ao sistema
 
@@ -18,7 +18,7 @@ A interface web permite acompanhar as condições ambientais atuais, consultar o
 
 ### Painel principal
 
-O painel apresenta a medição mais recente, incluindo temperatura, umidade relativa do ar, resistência do sensor de gases, IAQ estimado, classificação ambiental, status do sistema e horário da última atualização.
+O painel apresenta a medição mais recente, incluindo temperatura, umidade relativa do ar, resistência do sensor de gases, IAQ Bosch BSEC, precisão do índice, classificação ambiental, status do sistema e horário da última atualização.
 
 ![Painel principal do ECOAR](imagens/painel-ecoar.png)
 
@@ -30,19 +30,19 @@ A página de gráficos apresenta o comportamento das variáveis monitoradas dura
 
 ### Histórico de leituras
 
-O histórico reúne as medições registradas pelo sistema, apresentando temperatura, umidade, resistência do sensor de gases, IAQ estimado, classificação, data e horário.
+O histórico reúne as medições registradas pelo sistema, apresentando temperatura, umidade, resistência do sensor de gases, IAQ Bosch BSEC, classificação, data e horário.
 
 ![Histórico de medições do ECOAR](imagens/historico-ecoar.png)
 
 ### Sobre o ECOAR
 
-A página “Sobre” apresenta o objetivo do projeto, os componentes utilizados, o funcionamento da solução e as limitações do índice estimado de qualidade do ar.
+A seção “Sobre” apresenta o objetivo do projeto, os componentes utilizados, o funcionamento da solução e as limitações do IAQ fornecido pela Bosch BSEC.
 
-![Página sobre o ECOAR](imagens/sobre-ecoar.png)
+![Seção sobre o ECOAR](imagens/sobre-ecoar.png)
 
 ## 🔌 Protótipo físico
 
-O protótipo é composto pelo sensor ambiental BME680, pelo microcontrolador ESP32, pela protoboard e pelos jumpers de conexão. O sensor realiza as leituras ambientais e o ESP32 transmite os dados pela rede Wi-Fi para a API do ECOAR.
+O protótipo é composto pelo sensor ambiental BME680, pelo microcontrolador ESP32, pela protoboard e pelos jumpers de conexão. O BME680 realiza as leituras ambientais, o algoritmo Bosch BSEC fornece o IAQ e o ESP32 transmite os resultados pela rede Wi-Fi para a API do ECOAR.
 
 ![Protótipo físico do ECOAR](imagens/prototipo-ecoar.jpg)
 
@@ -51,16 +51,19 @@ O protótipo é composto pelo sensor ambiental BME680, pelo microcontrolador ESP
 - Medição da temperatura do ambiente;
 - Medição da umidade relativa do ar;
 - Obtenção da resistência do sensor de gases;
+- Obtenção do IAQ fornecido pelo algoritmo Bosch BSEC;
+- Registro da precisão do IAQ em níveis de 0 a 3;
 - Envio das leituras pelo ESP32 por meio da rede Wi-Fi;
-- Validação e processamento das medições no back-end;
-- Cálculo de um IAQ estimado;
+- Validação das medições no back-end;
 - Classificação ambiental em Normal, Atenção, Desconfortável ou Crítico;
 - Registro das medições com data e horário;
 - Apresentação da condição ambiental atual;
+- Atualização automática da interface a cada 30 segundos;
 - Consulta ao histórico de medições;
 - Visualização de gráficos das variáveis monitoradas;
 - Apresentação de alertas para classificações mais críticas;
-- Interface adaptável para computador e celular.
+- Interface adaptável para computador e celular;
+- Armazenamento do estado de aprendizagem da BSEC na memória do ESP32.
 
 ## 🏢 Possíveis aplicações
 
@@ -82,13 +85,13 @@ O sistema auxilia na identificação de alterações de temperatura, umidade e r
 O fluxo de funcionamento do ECOAR ocorre da seguinte forma:
 
 ```text
-BME680 → ESP32 → Wi-Fi → API/Back-end → Supabase → Interface web
+BME680 → ESP32/BSEC → Wi-Fi → API/Back-end → Supabase → Interface web
 ```
 
 1. O BME680 coleta temperatura, umidade relativa e resistência do sensor de gases.
-2. O ESP32 recebe as leituras e as envia pela rede Wi-Fi.
-3. A API valida e processa os valores recebidos.
-4. O back-end calcula o IAQ estimado e determina a classificação ambiental.
+2. O algoritmo Bosch BSEC processa as leituras no ESP32 e fornece o IAQ.
+3. O ESP32 envia temperatura, umidade, resistência de gases, IAQ e precisão pela rede Wi-Fi.
+4. A API valida os valores recebidos e determina a classificação ambiental.
 5. As medições são armazenadas no Supabase com data e horário.
 6. A interface web consulta e apresenta os dados registrados.
 
@@ -98,16 +101,20 @@ BME680 → ESP32 → Wi-Fi → API/Back-end → Supabase → Interface web
 ECOAR/
 ├── back-end/
 │   ├── src/
+│   │   └── server.js
 │   ├── package.json
 │   └── package-lock.json
 ├── esp32/
 │   └── ECOAR_BME680/
+│       └── ECOAR_BME680.ino
 ├── front-end/
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
+│   ├── css/
+│   │   └── styles.css
+│   ├── js/
+│   │   └── app.js
+│   └── index.html
 ├── imagens/
-│   ├── gráfico-ecoar.png
+│   ├── grafico-ecoar.png
 │   ├── historico-ecoar.png
 │   ├── painel-ecoar.png
 │   ├── prototipo-ecoar.jpg
@@ -128,15 +135,16 @@ ECOAR/
 ### Software
 
 - Arduino IDE;
+- Biblioteca Bosch BSEC;
+- Biblioteca EEPROM do ESP32;
 - HTML;
 - CSS;
 - JavaScript;
-- Chart.js;
 - Node.js;
 - Express;
 - Supabase;
 - Render;
-- Git e GitHub.
+- GitHub.
 
 ## 💾 Banco de dados
 
@@ -145,7 +153,8 @@ O armazenamento das medições é realizado no **Supabase**, um serviço de banc
 - Temperatura;
 - Umidade relativa do ar;
 - Resistência do sensor de gases;
-- IAQ estimado;
+- IAQ fornecido pela Bosch BSEC;
+- Precisão do IAQ, de 0 a 3;
 - Classificação ambiental;
 - Data e horário da medição.
 
@@ -158,7 +167,8 @@ Para executar o sistema localmente, são necessários:
 - Node.js;
 - npm;
 - Arduino IDE;
-- Bibliotecas do BME680 instaladas;
+- Placa ESP32 configurada na Arduino IDE;
+- Biblioteca BSEC Software Library da Bosch Sensortec;
 - Credenciais de acesso ao Supabase;
 - Rede Wi-Fi para comunicação do ESP32.
 
@@ -186,8 +196,8 @@ Configure as variáveis de ambiente no arquivo `.env`:
 
 ```env
 SUPABASE_URL=sua_url_do_supabase
-SUPABASE_KEY=sua_chave_do_supabase
-API_KEY=sua_chave_da_api
+SUPABASE_SERVICE_ROLE_KEY=sua_chave_do_supabase
+ESP32_API_KEY=sua_chave_da_api
 ```
 
 Inicie o servidor:
@@ -204,7 +214,7 @@ http://localhost:3000
 
 ### ESP32
 
-No projeto da ESP32, crie o arquivo `secrets.h` com as informações da rede e da API:
+No projeto do ESP32, crie o arquivo `secrets.h` com as informações da rede e da API:
 
 ```cpp
 #define WIFI_SSID "nome_da_rede"
@@ -215,7 +225,7 @@ No projeto da ESP32, crie o arquivo `secrets.h` com as informações da rede e d
 Depois:
 
 1. Conecte o ESP32 ao computador;
-2. Abra o código no Arduino IDE;
+2. Abra o código na Arduino IDE;
 3. Selecione a placa e a porta correspondentes;
 4. Compile e envie o código;
 5. Abra o Monitor Serial na velocidade de 115200 baud;
@@ -229,7 +239,7 @@ O protótipo foi desenvolvido com componentes de baixo custo e fácil integraç�
 
 ## ⚠️ Limitações
 
-O IAQ apresentado pelo ECOAR é uma **estimativa experimental**, calculada a partir da resposta do sensor de gases e da umidade relativa do ar. O índice não corresponde ao IAQ oficial produzido pela biblioteca Bosch BSEC.
+O IAQ apresentado pelo ECOAR é fornecido pelo algoritmo Bosch BSEC a partir das leituras do BME680. O índice depende do período de estabilização e aprendizagem do algoritmo, e sua precisão é indicada em níveis de 0 a 3. Leituras com precisão baixa devem ser interpretadas com cautela.
 
 O sistema:
 
