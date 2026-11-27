@@ -290,19 +290,11 @@ app.get(
   "/api/medicoes",
   async (req, res) => {
     try {
-      const {
-        data,
-        error
-      } = await supabase
-        .from("medicoes")
-        .select("*")
-        .order(
-          "data_hora",
-          {
-            ascending: true
-          }
-        )
-        .limit(5000);
+      const { data, error } = await supabase 
+      .from("medicoes")
+      .select("*")
+      .order("data_hora", { ascending: false })
+      .limit(1000);
       if (error) {
         console.error(
           "Erro ao consultar histórico:",
@@ -314,9 +306,10 @@ app.get(
             "Não foi possível consultar o histórico."
         });
       }
-      const resultado =
-        (data || []).map(
-          (medicao) => ({
+     const resultado = (data || [])
+     .slice()
+     .reverse()
+     .map((medicao) => ({
             id:
               medicao.id,
             timestamp:
