@@ -58,7 +58,7 @@
                 <div class="reading-meta">
                     <span>Última leitura: <time id="last-reading"></time></span>
                     <button id="pause" aria-pressed="false">Pausar atualização</button>
-                    <span id="connection">API conectada · atualização a cada 10 s</span>
+                    <span id="connection">API conectada · atualização a cada 30 s</span>
                 </div>
                 <div class="overview">
                     <article class="environment">
@@ -70,7 +70,7 @@
                         </div>
                         <div class="iaq-orbit">
                             <span id="hero-iaq">—</span>
-                            <span>IAQ estimado</span>
+                            <span>IAQ Bosch BSEC</span>
                         </div>
                     </article>
                     <div class="overview-note">
@@ -97,7 +97,7 @@
                             <option value="temperature">Temperatura</option>
                             <option value="humidity">Umidade</option>
                             <option value="gas">Resistência de gases</option>
-                            <option value="iaq">IAQ estimado</option>
+                            <option value="iaq">IAQ Bosch BSEC</option>
                         </select>
                     </label>
                 </div>
@@ -152,7 +152,7 @@
                                 <th scope="col">Temperatura</th>
                                 <th scope="col">Umidade</th>
                                 <th scope="col">Gases</th>
-                                <th scope="col">IAQ estimado</th>
+                                <th scope="col">IAQ Bosch BSEC</th>
                                 <th scope="col">Classificação</th>
                             </tr>
                         </thead>
@@ -179,8 +179,8 @@
                         <p>Temperatura em °C, umidade relativa em % e resistência elétrica do sensor de gases em kΩ. A resistência não representa concentração de um gás específico.</p>
                     </details>
                     <details>
-                        <summary>Como funciona o IAQ estimado?</summary>
-                        <p>Índice demonstrativo de 0 a 500, calculado pela simulação a partir da umidade e da resistência de gases. Quanto menor, melhor a classificação ilustrativa. Não é o IAQ calibrado do Bosch BSEC e não mede CO₂.</p>
+                        <summary>Como funciona o IAQ Bosch BSEC?</summary>
+                        <p>O índice varia de 0 a 500 e é fornecido pelo algoritmo Bosch BSEC a partir das leituras do sensor BME680. Quanto menor o valor, melhor a condição estimada do ar. O índice não identifica gases específicos e não corresponde à medição direta de CO₂.</p>
                     </details>
                     <details>
                         <summary>Quais critérios geram alertas?</summary>
