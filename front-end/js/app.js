@@ -27,9 +27,9 @@
       hint: "Resposta elétrica · não é concentração"
     },
     iaq: {
-      name: "IAQ estimado",
+      name: "IAQ Bosch BSEC",
       unit: "/ 500",
-      hint: "Índice experimental · menor é melhor"
+      hint: "Índice Bosch BSEC · menor é melhor"
     }
   };
 
@@ -162,7 +162,10 @@
 
             <span class="badge neutral">Aguardando</span>
 
-            <p>${indicador.hint}</p>
+            <p>${ chave === "iaq"
+              ? `Precisão do IAQ: ${leitura.iaqAccuracy ?? 0}/3`
+              : indicador.hint
+            }</p>
           </article>
         `
       )
@@ -217,7 +220,7 @@
     $("environment-description").textContent =
       descricoes[status];
 
-    $("hero-iaq").textContent = leitura.iaq;
+    $("hero-iaq").textContent = fmt(leitura.iaq, 2);
 
     const valores = {
       temperature: leitura.temperature,
@@ -261,7 +264,7 @@
             <p class="metric-value">
               ${fmt(
                 valores[chave],
-                chave === "iaq" ? 0 : 1
+                chave === "iaq" ? 2 : 1
               )}
               <span>${indicador.unit}</span>
             </p>
@@ -316,7 +319,7 @@
       iaq === "critical"
     ) {
       alertas.push(
-        `IAQ estimado em nível ${labels[
+        `IAQ Bosch BSEC em nível ${labels[
           iaq
         ].toLowerCase()}: ${leitura.iaq}.`
       );
@@ -719,7 +722,7 @@
 
       if (readings.length > 0) {
         $("connection").textContent =
-          "API conectada · atualização a cada 10 s";
+          "API conectada · atualização a cada 30 s";
       } else {
         $("connection").textContent =
           "API conectada · aguardando ESP32";
@@ -858,5 +861,5 @@
     if (!paused && !document.hidden) {
       atualizarDados();
     }
-  }, 10000);
+  }, 30000);
 })();
